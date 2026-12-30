@@ -87,21 +87,21 @@ let rec = try! d.from_str("# export\nname ; note\nAnn ; \"a \\\"b\\\"\"\n").next
 assert(rec.to_list() == ["Ann", "a \"b\""]);
 ```
 
-| Method | Default | Effect |
-|---|---|---|
-| `delimiter(c)` | `,` | the field separator; `Dialect::tsv()` is a tab |
-| `quote(c)` / `no_quotes()` | `"` | the quote, or none at all |
-| `escape(c)` | none | an escape inside quotes (`\"`) |
-| `double_quotes(b)` | `true` | `""` inside quotes is one quote |
-| `comment(c)` | none | lines starting with `c` are skipped |
-| `trim(t)` | `Trim::None` | strip blanks outside quotes: `Headers`, `Fields`, `All` |
-| `flexible(b)` | `false` | records may have different field counts |
-| `has_header(b)` | `true` | the first record is the header |
-| `skip_blank_lines(b)` | `true` | empty lines are skipped, else one empty field |
-| `crlf(b)` | `false` | the writer ends records with `\r\n` |
-| `quote_style(s)` | `Necessary` | when the writer quotes: `Always`, `NonNumeric`, `Never` |
-| `write_bom(b)` | `false` | the writer starts with a UTF-8 byte order mark |
-| `buffer_size(n)` | 256 KiB | bytes read from a stream at a time |
+| Method                     | Default      | Effect                                                  |
+| -------------------------- | ------------ | ------------------------------------------------------- |
+| `delimiter(c)`             | `,`          | the field separator; `Dialect::tsv()` is a tab          |
+| `quote(c)` / `no_quotes()` | `"`          | the quote, or none at all                               |
+| `escape(c)`                | none         | an escape inside quotes (`\"`)                          |
+| `double_quotes(b)`         | `true`       | `""` inside quotes is one quote                         |
+| `comment(c)`               | none         | lines starting with `c` are skipped                     |
+| `trim(t)`                  | `Trim::None` | strip blanks outside quotes: `Headers`, `Fields`, `All` |
+| `flexible(b)`              | `false`      | records may have different field counts                 |
+| `has_header(b)`            | `true`       | the first record is the header                          |
+| `skip_blank_lines(b)`      | `true`       | empty lines are skipped, else one empty field           |
+| `crlf(b)`                  | `false`      | the writer ends records with `\r\n`                     |
+| `quote_style(s)`           | `Necessary`  | when the writer quotes: `Always`, `NonNumeric`, `Never` |
+| `write_bom(b)`             | `false`      | the writer starts with a UTF-8 byte order mark          |
+| `buffer_size(n)`           | 256 KiB      | bytes read from a stream at a time                      |
 
 Readers take LF, CRLF and CR line ends and skip a UTF-8 byte order mark.
 
@@ -124,17 +124,17 @@ end.
 
 ## What is in it
 
-| Item | Contents |
-|---|---|
-| `reader`, `from_str`, `from_bytes`, `writer`, `to_str` | start with `Dialect::new()` |
-| `Dialect`, `Trim`, `QuoteStyle` | the format, as above |
-| `Reader` | `next` (also `try for`), `read` into a kept `Record`, `read_columns` (straight into per-column lists, for column stores), `headers`, `decode::<T>()`, `count`, `read_all`, `line`, `position` |
-| `Record` | `len`, `get`, `rec[i]`, `iter`, `to_list`, `by_name`, `is_quoted`, `line`, `position`, `from_list` |
-| `Headers` | `names`, `index`, `get`, `len` |
-| `Writer` | `write_record`, `write` (a `Record`), `serialize` (a `#[derive(Csv)]` row), `write_field`, `write_quoted`, `write_unquoted`, `write_raw`, `end_record`, `flush`, `as_str` |
-| `#[derive(Csv)]`, `FromRecord`, `ToRecord` | rows as structs; `Columns` and `Cursor` are what the derive calls |
-| `FromField`, `ToField` | one field: every integer type, `f32`, `f64`, `bool`, `char`, `str`, `T \| none` |
-| `CsvError`, `ErrorKind` | `kind`, `line`, `column`, `field`, `msg` |
+| Item                                                   | Contents                                                                                                                                                                                      |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `reader`, `from_str`, `from_bytes`, `writer`, `to_str` | start with `Dialect::new()`                                                                                                                                                                   |
+| `Dialect`, `Trim`, `QuoteStyle`                        | the format, as above                                                                                                                                                                          |
+| `Reader`                                               | `next` (also `try for`), `read` into a kept `Record`, `read_columns` (straight into per-column lists, for column stores), `headers`, `decode::<T>()`, `count`, `read_all`, `line`, `position` |
+| `Record`                                               | `len`, `get`, `rec[i]`, `iter`, `to_list`, `by_name`, `is_quoted`, `line`, `position`, `from_list`                                                                                            |
+| `Headers`                                              | `names`, `index`, `get`, `len`                                                                                                                                                                |
+| `Writer`                                               | `write_record`, `write` (a `Record`), `serialize` (a `#[derive(Csv)]` row), `write_field`, `write_quoted`, `write_unquoted`, `write_raw`, `end_record`, `flush`, `as_str`                     |
+| `#[derive(Csv)]`, `FromRecord`, `ToRecord`             | rows as structs; `Columns` and `Cursor` are what the derive calls                                                                                                                             |
+| `FromField`, `ToField`                                 | one field: every integer type, `f32`, `f64`, `bool`, `char`, `str`, `T \| none`                                                                                                               |
+| `CsvError`, `ErrorKind`                                | `kind`, `line`, `column`, `field`, `msg`                                                                                                                                                      |
 
 ## Speed
 
@@ -148,15 +148,15 @@ small.
 Reading (fields counted, one record reused) and writing three files,
 MB/s, best of 5:
 
-| | Apple M5: csv | Rust `csv` 1.3 | CPython 3.9 `csv` | x86_64: csv | Rust `csv` 1.3 | CPython 3.14 `csv` |
-|---|---|---|---|---|---|---|
-| read `numeric` | 473 | 1404 | 144 | 259 | 867 | 99 |
-| read `quoted` | 691 | 1588 | 178 | 423 | 1097 | 126 |
-| read `wide` | 639 | 1411 | 147 | 390 | 1137 | 107 |
-| read `numeric`, every field as a `str` | 383 | | | 206 | | |
-| read `numeric` from a file | 455 | | | 224 | | |
-| write `numeric` | 333 | 1206 | 125 | 159 | 743 | 121 |
-| write `quoted` | 225 | 1911 | 160 | 114 | 842 | 142 |
+|                                        | Apple M5: csv | Rust `csv` 1.3 | CPython 3.9 `csv` | x86_64: csv | Rust `csv` 1.3 | CPython 3.14 `csv` |
+| -------------------------------------- | ------------- | -------------- | ----------------- | ----------- | -------------- | ------------------ |
+| read `numeric`                         | 473           | 1404           | 144               | 259         | 867            | 99                 |
+| read `quoted`                          | 691           | 1588           | 178               | 423         | 1097           | 126                |
+| read `wide`                            | 639           | 1411           | 147               | 390         | 1137           | 107                |
+| read `numeric`, every field as a `str` | 383           |                |                   | 206         |                |                    |
+| read `numeric` from a file             | 455           |                |                   | 224         |                |                    |
+| write `numeric`                        | 333           | 1206           | 125               | 159         | 743            | 121                |
+| write `quoted`                         | 225           | 1911           | 160               | 114         | 842            | 142                |
 
 Rust reads into a reused `StringRecord` (UTF-8 checked, as here);
 CPython iterates `csv.reader` over an in-memory string. `nabi bench`
