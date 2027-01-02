@@ -15,7 +15,7 @@ fn field(ref g: Xoshiro256PlusPlus) -> str {
 
 fn table(seed: u64, n: usize, w: usize) -> List<List<str>> {
     let g = Xoshiro256PlusPlus::seed(seed);
-    List::from_fn(n, |_| List::from_fn(w, |_| field(ref g)))
+    List::from_fn(n, [ref g] |_| List::from_fn(w, [ref g] |_| field(ref g)))
 }
 
 fn check(d: Dialect, recs: List<List<str>>) {
